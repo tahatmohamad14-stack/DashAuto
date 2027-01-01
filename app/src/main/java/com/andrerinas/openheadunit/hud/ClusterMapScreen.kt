@@ -345,7 +345,17 @@ internal class ClusterMapScreen(
             App.provide(context).commManager.requestClusterKeyframe()
         }
 
+        /** Every screen this app can see apart from the centre one, for the manual choice. */
+        fun otherDisplays(context: Context): List<Display> =
+            (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.displays
+                ?.filter { it.displayId != Display.DEFAULT_DISPLAY }.orEmpty()
+
+        fun describe(display: Display): String = sizeOf(display).let { "${display.name} ${it.x}x${it.y}" }
+
         fun findDisplay(context: Context): Display? {
+            // A screen picked by hand wins. If it is gone, show nothing rather than guess another.
+            val picked = App.provide(context).settings.clusterDisplayName
+            if (picked.isNotEmpty()) return otherDisplays(context).firstOrNull { it.name == picked }
             val displays = (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)
                 ?.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION) ?: return null
             // Measured DiLink 5.1: the layer the cluster shows for the car's theme, and no other.

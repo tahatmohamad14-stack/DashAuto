@@ -76,7 +76,9 @@ class SettingsFragment : Fragment() {
     private val basicSettingIds = setOf(
         "staticBSSID", "appLanguage", "autoStartSettings", "autoConnectSettings", "resolution",
         "dpiPixelDensity", "viewMode", "fpsLimit", "musicViaBluetooth", "enableAudioSink", "micSettings", "audioVolumeOffsets",
-        "keymap", "version", "about"
+        "keymap", "version", "about",
+        "clusterMap", "clusterDisplay", "clusterDisplayHint", "clusterMapHint",
+        "clusterMapOverlayHint", "clusterMapOverlayGrant"
     )
 
     // Local state to hold changes before saving
@@ -84,6 +86,7 @@ class SettingsFragment : Fragment() {
     private var pendingBydNavigationEnabled: Boolean? = null
     private var pendingClusterMapEnabled: Boolean? = null
     private var pendingClusterMapSize: Int? = null
+    private var pendingClusterDisplayName: String? = null
     private var pendingClusterMapDetail: Int? = null
     private var pendingClusterMarkerX: Int? = null
     private var pendingClusterMarkerY: Int? = null
@@ -222,6 +225,7 @@ class SettingsFragment : Fragment() {
         pendingBydNavigationEnabled = settings.bydNavigationEnabled
         pendingClusterMapEnabled = settings.clusterMapEnabled
         pendingClusterMapSize = settings.clusterMapSize
+        pendingClusterDisplayName = settings.clusterDisplayName
         pendingClusterMapDetail = settings.clusterMapDetail
         pendingClusterMarkerX = settings.clusterMarkerX
         pendingClusterMarkerY = settings.clusterMarkerY
@@ -349,6 +353,7 @@ class SettingsFragment : Fragment() {
         pendingBydNavigationEnabled = settings.bydNavigationEnabled
         pendingClusterMapEnabled = settings.clusterMapEnabled
         pendingClusterMapSize = settings.clusterMapSize
+        pendingClusterDisplayName = settings.clusterDisplayName
         pendingClusterMapDetail = settings.clusterMapDetail
         pendingClusterMarkerX = settings.clusterMarkerX
         pendingClusterMarkerY = settings.clusterMarkerY
@@ -483,6 +488,7 @@ class SettingsFragment : Fragment() {
         pendingBydNavigationEnabled?.let { settings.bydNavigationEnabled = it }
         pendingClusterMapEnabled?.let { settings.clusterMapEnabled = it }
         pendingClusterMapSize?.let { settings.clusterMapSize = it }
+        pendingClusterDisplayName?.let { settings.clusterDisplayName = it }
         pendingClusterMapDetail?.let { settings.clusterMapDetail = it }
         pendingClusterMarkerX?.let { settings.clusterMarkerX = it }
         pendingClusterMarkerY?.let { settings.clusterMarkerY = it }
@@ -618,6 +624,7 @@ class SettingsFragment : Fragment() {
                         pendingBydNavigationEnabled != settings.bydNavigationEnabled ||
                         pendingClusterMapEnabled != settings.clusterMapEnabled ||
                         pendingClusterMapSize != settings.clusterMapSize ||
+                        pendingClusterDisplayName != settings.clusterDisplayName ||
                         pendingClusterMapDetail != settings.clusterMapDetail ||
                         pendingClusterMarkerX != settings.clusterMarkerX ||
                         pendingClusterMarkerY != settings.clusterMarkerY ||
@@ -1271,10 +1278,7 @@ class SettingsFragment : Fragment() {
 
         // Android Auto's own cluster map on the BYD dashboard. Declared to the phone at connection
         // time, so every change here applies on the next connection.
-        val dashboardAvailable = com.andrerinas.openheadunit.hud.BydNavigationOutputs.available(requireContext()) ||
-            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                com.andrerinas.openheadunit.hud.ClusterMapScreen.findDisplay(requireContext()) != null)
-        if (dashboardAvailable) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = "clusterMap",
                 nameResId = R.string.cluster_map_title,
@@ -1306,6 +1310,24 @@ class SettingsFragment : Fragment() {
                         }
                     ))
                 }
+                val screens = com.andrerinas.openheadunit.hud.ClusterMapScreen.otherDisplays(requireContext())
+                val picked = pendingClusterDisplayName.orEmpty()
+                // "" is automatic. A saved screen that is not there now stays listed, as missing.
+                val screenNames = (listOf("") + screens.map { it.name } + picked).distinct()
+                val screenLabels = screenNames.map { name ->
+                    val found = screens.firstOrNull { it.name == name }
+                    when {
+                        name.isEmpty() -> getString(R.string.cluster_display_auto)
+                        found != null -> com.andrerinas.openheadunit.hud.ClusterMapScreen.describe(found)
+                        else -> getString(R.string.cluster_display_missing, name)
+                    }
+                }
+                choice("clusterDisplay", R.string.cluster_display, screenLabels.toTypedArray(),
+                    screenNames.indexOf(picked)) { pendingClusterDisplayName = screenNames[it] }
+                items.add(SettingItem.InfoBanner(
+                    stableId = "clusterDisplayHint",
+                    textResId = if (screens.isEmpty()) R.string.cluster_display_none else R.string.cluster_display_hint
+                ))
                 // DiLink 5.1 shows the map on a different layer and window per cluster theme.
                 // Picked by hand only when the cluster cannot report its theme (no Usage access).
                 if (com.andrerinas.openheadunit.hud.ClusterMapConfig.measured(Build.FINGERPRINT) &&

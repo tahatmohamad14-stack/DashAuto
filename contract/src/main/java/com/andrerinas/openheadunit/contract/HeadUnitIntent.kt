@@ -12,7 +12,7 @@ import android.view.KeyEvent
  */
 
 object HeadUnit {
-    const val packageName = "com.andrerinas.headunitrevived"
+    const val packageName = "app.dashauto.receiver"
 }
 
 class ConnectedIntent: Intent(action) {

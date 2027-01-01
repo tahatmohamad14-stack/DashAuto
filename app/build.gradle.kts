@@ -68,11 +68,11 @@ android {
 
     defaultConfig {
         // Preserve upgrade compatibility and existing DiLink pairing/calibration.
-        applicationId = "com.andrerinas.headunitrevived"
+        applicationId = "app.dashauto.receiver"
         minSdk = 16
         targetSdk = 36
         versionCode = 113
-        versionName = "0.3.13"
+        versionName = "0.3.13-dash.1"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -155,9 +155,9 @@ android {
             )
 
             val relConfig = signingConfigs.getByName("release")
-            if (relConfig.storeFile != null && relConfig.storeFile!!.exists()) {
-                signingConfig = relConfig
-            }
+            // Without a release key, sign with the debug key so the APK can be installed.
+            signingConfig = if (relConfig.storeFile != null && relConfig.storeFile!!.exists()) relConfig
+                else signingConfigs.getByName("debug")
         }
 
         getByName("debug") {

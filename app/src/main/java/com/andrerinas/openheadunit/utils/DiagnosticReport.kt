@@ -47,7 +47,7 @@ object DiagnosticReport {
             } finally { process.destroy() }
         }
         return buildString {
-            appendLine("DiAuto ${context.packageManager.getPackageInfo(context.packageName, 0).versionName} · diagnostic report")
+            appendLine("DashAuto ${context.packageManager.getPackageInfo(context.packageName, 0).versionName} · diagnostic report")
             appendLine("Android=${Build.VERSION.RELEASE}; API=${Build.VERSION.SDK_INT}")
             appendLine("Head unit: ${Build.MANUFACTURER} ${Build.MODEL}; board=${Build.BOARD}; build=${Build.DISPLAY}")
             appendLine("Wireless mode=${settings.wifiConnectionMode}; native transport=${settings.nativeApTransport}")

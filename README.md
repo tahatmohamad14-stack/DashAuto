@@ -1,3 +1,25 @@
+# DashAuto
+
+A personal, modified version of [DiAuto](https://github.com/shihabal3amri/DiAuto) (based on
+Open Headunit), published under the same **AGPL-3.0** licence (see `LICENSE`).
+Not affiliated with or supported by the DiAuto authors, Google or BYD.
+
+**Changed on 2027-01-01, from DiAuto 0.3.13:**
+
+- Own name and application id (`app.dashauto.receiver`), so it installs next to DiAuto.
+- The dashboard map options are in the Basic settings tab and are offered on every car.
+- The dashboard screen can be picked by hand (Display and performance > Navigation).
+- GitHub builds the APK (`.github/workflows/build.yml`).
+
+**Untested in a car.** A hand-picked screen can cover dashboard information: try it only
+while parked. Do not run DiAuto, CarLink and DashAuto at the same time.
+
+APKs are signed with a temporary key, so uninstall the old build before installing a new one.
+
+---
+
+The original DiAuto README follows.
+
 # DiAuto
 
 **Android Auto on your BYD display. Wireless or USB.**

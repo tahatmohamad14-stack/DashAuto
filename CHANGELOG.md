@@ -1,3 +1,8 @@
+# DashAuto 0.3.13-dash.1 — 2027-01-01
+
+- Modified version of DiAuto 0.3.13: own name and application id.
+- Dashboard map options moved into Basic settings; the dashboard screen can be picked by hand.
+
 # DiAuto 0.3.13 — 2026-12-22
 
 - Wireless: wake a phone that was on the car's Bluetooth before DiAuto was listening. 15 s after Connect, or by itself after 90 s for a phone on the Auto Start list; at most twice per start, never during a call or a session, and paused on a unit where a wake cost the hands-free link (#69, #59, #50).

@@ -121,6 +121,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("cluster-map-enabled", false)
         set(value) { prefs.edit().putBoolean("cluster-map-enabled", value).apply() }
 
+    // Dashboard screen picked by hand, for firmwares findDisplay() does not recognise. Empty = automatic.
+    var clusterDisplayName: String
+        get() = prefs.getString("cluster-display-name", "") ?: ""
+        set(value) { prefs.edit().putString("cluster-display-name", value).apply() }
+
     var clusterMapSize: Int
         get() = prefs.getInt("cluster-map-size", 0)
         set(value) { prefs.edit().putInt("cluster-map-size", value).apply() }

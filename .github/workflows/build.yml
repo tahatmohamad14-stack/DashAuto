@@ -1,0 +1,90 @@
+name: Build DashAuto
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install pinned NDK and CMake
+        run: |
+          for attempt in 1 2 3; do
+            sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1" && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Check translations
+        run: python3 scripts/check_localization.py
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble APK
+        run: ./gradlew :app:assembleGithubRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashauto-apk
+          path: app/build/outputs/apk/github/release/*.apk
+          if-no-files-found: error
+
+  # Only this job may write to the repository, and it runs no project code.
+  release:
+    name: Publish APK as a pre-release
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dashauto-apk
+          path: apk
+      - name: Create pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" apk/*.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "DashAuto build ${{ github.run_number }} (untested)" \
+            --notes "Modified version of DiAuto, AGPL-3.0. Source: this repository at this tag. Not tested in a car."
+
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install pinned NDK and CMake
+        run: |
+          for attempt in 1 2 3; do
+            sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1" && exit 0
+            sleep 15
+          done
+          exit 1
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run unit tests
+        run: ./gradlew :app:testGithubDebugUnitTest --stacktrace
