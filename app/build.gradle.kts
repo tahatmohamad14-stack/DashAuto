@@ -71,8 +71,8 @@ android {
         applicationId = "app.dashauto.receiver"
         minSdk = 16
         targetSdk = 36
-        versionCode = 113
-        versionName = "0.3.13-dash.1"
+        versionCode = 114
+        versionName = "0.3.13-dash.2"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true

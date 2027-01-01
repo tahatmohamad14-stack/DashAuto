@@ -1,3 +1,7 @@
+# DashAuto 0.3.13-dash.2 — 2027-01-01
+
+- New app icon and a dark green colour theme.
+
 # DashAuto 0.3.13-dash.1 — 2027-01-01
 
 - Modified version of DiAuto 0.3.13: own name and application id.

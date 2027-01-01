@@ -1,11 +1,11 @@
 <?xml version="1.0" ?>
 <resources>
-    <color name="da_background">#0C111B</color>
-    <color name="da_surface">#151E2C</color>
-    <color name="da_border">#2A384B</color>
-    <color name="da_accent">#A6C8FF</color>
-    <color name="da_text">#F1F5FC</color>
-    <color name="da_muted">#A8B6CA</color>
+    <color name="da_background">#0B1210</color>
+    <color name="da_surface">#14201C</color>
+    <color name="da_border">#27403A</color>
+    <color name="da_accent">#4FE3B0</color>
+    <color name="da_text">#EFFAF5</color>
+    <color name="da_muted">#9FBDB2</color>
     <string name="da_brand">DashAuto</string>
     <string name="da_tagline">YOUR PHONE. YOUR DRIVE.</string>
     <string name="da_headline">A familiar drive.</string>
